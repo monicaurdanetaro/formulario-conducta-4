@@ -420,48 +420,58 @@ function validate() {
 }
 
 // ── SUBMIT ────────────────────────────────────────────────────────────────────
-// 👉 Reemplaza con la URL de tu Web App de Apps Script tras desplegarla
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwL2V1ybJaO4FIAx9-lJGFJjSlSylYhhnQi_MS1F1vSSoyMQsFoDp9j0VFKK1cYQpb3bQ/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxboFFO1rT_rtNbMdZQjS2FaETuyc4c8m-0yq1p5GHJ2r_nBRC7bpMejReG-pW3kEccpQ/exec';
 
-document.getElementById('regForm').addEventListener('submit', async e => {
+document.getElementById('regForm').addEventListener('submit', e => {
   e.preventDefault();
   if (!validate()) return;
 
   const btn = document.getElementById('btnSubmit');
   btn.disabled = true;
-  document.getElementById('btnText').textContent    = 'Guardando…';
+  document.getElementById('btnText').textContent     = 'Guardando…';
   document.getElementById('btnSpinner').style.display = 'block';
   document.getElementById('btnIcon').style.display    = 'none';
 
-  const payload = {
+  // Creamos un formulario oculto que apunta a un iframe invisible
+  // Este método es el más fiable con Google Apps Script (evita problemas CORS)
+  const iframe = document.createElement('iframe');
+  iframe.name = 'hidden_iframe';
+  iframe.style.display = 'none';
+  document.body.appendChild(iframe);
+
+  const hiddenForm = document.createElement('form');
+  hiddenForm.method  = 'POST';
+  hiddenForm.action  = SCRIPT_URL;
+  hiddenForm.target  = 'hidden_iframe';
+
+  const campos = {
     tienda:        selectedTienda,
     colaboradores: document.getElementById('colabInput').value.trim(),
     fecha:         document.getElementById('fechaInput').value,
     comentarios:   document.getElementById('comentInput').value.trim(),
-    timestamp:     new Date().toISOString()
+    origen:        window.location.href
   };
 
-  try {
-    if (SCRIPT_URL !== 'REEMPLAZA_CON_TU_URL_DE_APPS_SCRIPT') {
-      await fetch(SCRIPT_URL, {
-        method: 'POST', mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-    } else {
-      await new Promise(r => setTimeout(r, 900));
-      document.getElementById('noticeDemo').style.display = 'block';
-      console.log('📋 Registro demo:', payload);
-    }
+  Object.entries(campos).forEach(([k, v]) => {
+    const input = document.createElement('input');
+    input.type  = 'hidden';
+    input.name  = k;
+    input.value = v;
+    hiddenForm.appendChild(input);
+  });
+
+  document.body.appendChild(hiddenForm);
+
+  // Cuando el iframe cargue = el script respondió = éxito
+  iframe.onload = () => {
     document.getElementById('regForm').style.display    = 'none';
     document.getElementById('successCard').style.display = 'block';
-  } catch {
-    btn.disabled = false;
-    document.getElementById('btnText').textContent    = 'Registrar participación';
-    document.getElementById('btnSpinner').style.display = 'none';
-    document.getElementById('btnIcon').style.display    = 'block';
-    alert('Error al enviar. Por favor intenta de nuevo.');
-  }
+    // Limpieza
+    document.body.removeChild(hiddenForm);
+    setTimeout(() => document.body.removeChild(iframe), 1000);
+  };
+
+  hiddenForm.submit();
 });
 
 // ── RESET ─────────────────────────────────────────────────────────────────────
@@ -469,13 +479,12 @@ function resetForm() {
   document.getElementById('regForm').reset();
   document.getElementById('regForm').style.display    = 'block';
   document.getElementById('successCard').style.display = 'none';
-  document.getElementById('noticeDemo').style.display  = 'none';
   selectedTienda = ''; badge.classList.remove('visible');
   document.getElementById('fechaInput').value = fStr;
   ['field-tienda','field-colaboradores','field-fecha'].forEach(clrErr);
   const btn = document.getElementById('btnSubmit');
   btn.disabled = false;
-  document.getElementById('btnText').textContent    = 'Registrar participación';
+  document.getElementById('btnText').textContent     = 'Registrar participación';
   document.getElementById('btnSpinner').style.display = 'none';
   document.getElementById('btnIcon').style.display    = 'block';
 }
