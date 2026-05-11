@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de participación · Conducta de Servicio #4</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul:        #0054A6;
+    --azul-oscuro: #003D7A;
+    --azul-light:  #EBF3FB;
+    --azul-mid:    #C8DDF4;
+    --gris-f:      #F5F7FA;
+    --gris-borde:  #D8DEE6;
+    --gris-texto:  #64748B;
+    --negro:       #0F172A;
+    --error:       #DC2626;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gris-f);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding-bottom: 64px;
+  }
+
+  /* ── HEADER ─────────────────────────────────────────────────────── */
+  .header {
+    width: 100%;
+    background: linear-gradient(135deg, #0054A6 0%, #003D7A 55%, #002655 100%);
+    padding: 32px 24px 84px;
+    position: relative; overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute; top: -70px; right: -70px;
+    width: 280px; height: 280px; border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  .header::after {
+    content: '';
+    position: absolute; bottom: -90px; left: 30px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .header-inner { max-width: 640px; margin: 0 auto; position: relative; z-index: 1; }
+  .logo-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.15); border-radius: 100px;
+    padding: 6px 14px; margin-bottom: 20px;
+  }
+  .logo-tag span {
+    font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.09em; text-transform: uppercase; color: white;
+  }
+  .dot { width: 7px; height: 7px; background: #7EC8FF; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.45;transform:scale(.65)} }
+  .header h1 {
+    font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 700;
+    color: white; line-height: 1.25; margin-bottom: 12px;
+  }
+  .header h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #7EC8FF, #B3DFFF);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .header p { font-size: 14px; color: rgba(255,255,255,0.82); line-height: 1.6; max-width: 480px; }
+
+  /* ── CARD ────────────────────────────────────────────────────────── */
+  .card {
+    background: white; border-radius: 20px;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.09);
+    padding: 36px 28px; width: calc(100% - 32px); max-width: 640px;
+    margin: -48px auto 0; position: relative; z-index: 2;
+    animation: slideUp .5s ease both;
+  }
+  @keyframes slideUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── FIELDS ──────────────────────────────────────────────────────── */
+  .field { margin-bottom: 26px; }
+  label {
+    display: block; font-family: 'Sora', sans-serif; font-size: 13px;
+    font-weight: 600; color: var(--negro); margin-bottom: 6px; letter-spacing: .01em;
+  }
+  label .req { color: var(--azul); margin-left: 2px; }
+  .hint { font-size: 12px; color: var(--gris-texto); margin-bottom: 8px; line-height: 1.45; }
+
+  /* ── AUTOCOMPLETE ────────────────────────────────────────────────── */
+  .ac-wrap { position: relative; }
+  .ac-wrap input {
+    width: 100%; border: 1.5px solid var(--gris-borde); border-radius: 10px;
+    padding: 12px 44px 12px 14px; font-family: 'DM Sans', sans-serif; font-size: 15px;
+    color: var(--negro); outline: none; background: var(--gris-f);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .ac-wrap input:focus { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(0,84,166,.12); background: white; }
+  .search-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--gris-texto); pointer-events: none; }
+
+  .dropdown {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: white; border: 1.5px solid var(--gris-borde); border-radius: 12px;
+    box-shadow: 0 10px 36px rgba(0,0,0,.13); max-height: 260px; overflow-y: auto;
+    z-index: 200; display: none;
+  }
+  .dropdown.open { display: block; }
+  .dropdown::-webkit-scrollbar { width: 6px; }
+  .dropdown::-webkit-scrollbar-thumb { background: var(--gris-borde); border-radius: 3px; }
+
+  .d-item {
+    padding: 10px 16px; font-size: 14px; color: var(--negro); cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--gris-f);
+    /* evita que el nombre se corte */
+    white-space: normal; word-break: break-word;
+    transition: background .12s;
+  }
+  .d-item:last-child { border-bottom: none; }
+  .d-item:hover, .d-item.active { background: var(--azul-light); color: var(--azul-oscuro); }
+  .d-item svg { flex-shrink: 0; }
+  .d-item .name { flex: 1; line-height: 1.4; }
+  .d-item .match { font-weight: 600; color: var(--azul); }
+  .no-results { padding: 16px; text-align: center; font-size: 13px; color: var(--gris-texto); }
+
+  .selected-badge {
+    display: none; align-items: center; gap: 8px; margin-top: 8px;
+    padding: 8px 12px; background: var(--azul-light); border-radius: 8px;
+    font-size: 13px; color: var(--azul-oscuro); font-weight: 500; word-break: break-word;
+  }
+  .selected-badge.visible { display: flex; }
+  .selected-badge svg { flex-shrink: 0; }
+
+  /* ── TEXTAREA / DATE ─────────────────────────────────────────────── */
+  textarea, input[type="date"] {
+    width: 100%; border: 1.5px solid var(--gris-borde); border-radius: 10px;
+    padding: 12px 14px; font-family: 'DM Sans', sans-serif; font-size: 15px;
+    color: var(--negro); outline: none; background: var(--gris-f);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  textarea { resize: vertical; min-height: 100px; line-height: 1.55; }
+  textarea:focus, input[type="date"]:focus {
+    border-color: var(--azul); box-shadow: 0 0 0 3px rgba(0,84,166,.12); background: white;
+  }
+  textarea::placeholder { color: var(--gris-texto); }
+  input[type="date"] { -webkit-appearance: none; }
+
+  .divider { border: none; border-top: 1.5px solid var(--gris-f); margin: 28px 0; }
+
+  /* ── BUTTON ──────────────────────────────────────────────────────── */
+  .btn-submit {
+    width: 100%; background: var(--azul); color: white; border: none;
+    border-radius: 12px; padding: 16px;
+    font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 4px 18px rgba(0,84,166,.28);
+    transition: background .2s, transform .1s, box-shadow .2s;
+  }
+  .btn-submit:hover  { background: var(--azul-oscuro); box-shadow: 0 6px 26px rgba(0,84,166,.38); }
+  .btn-submit:active { transform: scale(.98); }
+  .btn-submit:disabled { background: #90B8DF; cursor: not-allowed; box-shadow: none; }
+
+  /* ── SUCCESS ─────────────────────────────────────────────────────── */
+  .success-card { display: none; text-align: center; padding: 16px 0 8px; animation: fadeIn .4s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:scale(.95)} to{opacity:1;transform:scale(1)} }
+  .success-icon {
+    width: 72px; height: 72px; background: var(--azul-light); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+  }
+  .success-card h2 { font-family: 'Sora', sans-serif; font-size: 22px; color: var(--negro); margin-bottom: 10px; }
+  .success-card p  { font-size: 14px; color: var(--gris-texto); line-height: 1.6; max-width: 360px; margin: 0 auto 28px; }
+  .btn-nueva {
+    background: var(--azul-light); color: var(--azul-oscuro); border: none;
+    border-radius: 10px; padding: 13px 28px;
+    font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: background .2s;
+  }
+  .btn-nueva:hover { background: var(--azul-mid); }
+
+  /* ── VALIDATION ──────────────────────────────────────────────────── */
+  .error-msg { font-size: 12px; color: var(--error); margin-top: 5px; display: none; }
+  .field.has-error input, .field.has-error textarea { border-color: var(--error)!important; }
+  .field.has-error .error-msg { display: block; }
+
+  .spinner {
+    width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4);
+    border-top-color: white; border-radius: 50%;
+    animation: spin .7s linear infinite; display: none;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  .footer-note { text-align: center; font-size: 12px; color: var(--gris-texto); margin-top: 20px; }
+  .notice {
+    background: #FFF8E1; border: 1px solid #FFE082; border-radius: 10px;
+    padding: 12px 16px; font-size: 13px; color: #795548; line-height: 1.5; margin-bottom: 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo-tag"><div class="dot"></div><span>Conducta de Servicio #4</span></div>
+    <h1>Registro de participación <em>STOP del cliente</em></h1>
+    <p>¡Hola! Luego de participar en la actividad de refuerzo, registra aquí tu participación. Pueden completar el formulario tantas veces como la tienda haya realizado la actividad.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form id="regForm" novalidate>
+
+    <!-- Tienda -->
+    <div class="field" id="field-tienda">
+      <label for="tiendaInput">Tienda <span class="req">*</span></label>
+      <p class="hint">Escribe las primeras letras para buscar tu tienda</p>
+      <div class="ac-wrap">
+        <input type="text" id="tiendaInput" placeholder="Ej: LILIANA 411, ORO, LIDER…" autocomplete="off" spellcheck="false">
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <div class="dropdown" id="tiendaDropdown"></div>
+      </div>
+      <div class="selected-badge" id="selectedBadge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0054A6" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+        <span id="selectedText"></span>
+      </div>
+      <span class="error-msg">Por favor selecciona una tienda de la lista.</span>
+    </div>
+
+    <!-- Colaboradores -->
+    <div class="field" id="field-colaboradores">
+      <label for="colabInput">Colaboradores que participaron <span class="req">*</span></label>
+      <p class="hint">Escribe los nombres separados por coma, o uno por línea</p>
+      <textarea id="colabInput" rows="4" placeholder="Ej: María González, Juan Pérez, Ana Rodríguez…"></textarea>
+      <span class="error-msg">Por favor indica los colaboradores que participaron.</span>
+    </div>
+
+    <!-- Fecha -->
+    <div class="field" id="field-fecha">
+      <label for="fechaInput">Fecha de la actividad <span class="req">*</span></label>
+      <input type="date" id="fechaInput">
+      <span class="error-msg">Por favor selecciona la fecha de la actividad.</span>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Comentarios -->
+    <div class="field">
+      <label for="comentInput">Comentarios adicionales sobre la actividad</label>
+      <p class="hint">Opcional · Cualquier feedback o nota que quieras compartir</p>
+      <textarea id="comentInput" rows="4" placeholder="¿Cómo fue la dinámica? ¿Algo que mejorar? ¿Comentarios del equipo?…"></textarea>
+    </div>
+
+    <button type="submit" class="btn-submit" id="btnSubmit">
+      <span id="btnText">Registrar participación</span>
+      <div class="spinner" id="btnSpinner"></div>
+      <svg id="btnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </form>
+
+  <div class="success-card" id="successCard">
+    <div class="success-icon">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0054A6" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <h2>¡Participación registrada!</h2>
+    <p>Gracias por completar el formulario. Tu registro fue guardado correctamente.</p>
+    <button class="btn-nueva" onclick="resetForm()">Registrar otra participación</button>
+  </div>
+</div>
+
+<p class="footer-note">Farmatodo · Conductas de servicio al cliente</p>
+
+<script>
+// ── 208 TIENDAS COMPLETAS ────────────────────────────────────────────────────
+const TIENDAS = [
+"LILIANA 411","PIRINEOS 132","ORO","RESTINGA 480","MERCEDES 591",
+"MADRE CABRINI 108","CLAVELINAS 138","ESTACION SUR 212","MARIANA 415",
+"ANITA 417","LAGOMAR 663","LUZMAR 142","LOS JARDINES DEL VALLE",
+"COSTA LAGO 675","DAVID 416","SETENTA 111","LIDER","EL SAMAN",
+"UNDA 694","ARENALES 680","MIRAMONTES 440","LOS CEREZOS",
+"BELLA VISTA 153","MANANTIAL 121","AGATA 689","COSTA SUR 666",
+"OLIVO 129","TRUJILLO 600","ESQUINA 660","ANTINEA 136","CORINA 116",
+"PIEDRA LUNA 702","VILLA GRANADA 700","PORVENIR 421","ALFA 550",
+"PATRIA 501","GRACIELA 155","GRANATE 199","FRANCISCO","TURQUESA 198",
+"INDIGO 141","TORRE EUROPA 662","AGUAMARINA 423","CECILIO ACOSTA 669",
+"GRISELDA 195","VERTIENTE 197","TRINCHERAS 284","CUMBRES 671",
+"SERRANIA 400","PLAYA LIDO 414","RUBI 145","LA PLATA 608","MILAGROS",
+"ODISEA 410","MARIAS 401","CONGRESO 139","CORAL 426","NACAR 148",
+"TUNANTAL 425","SUSANA 114","MIRENA 115","METROCENTER 149","ROSARIO 418",
+"CAMINITO 190","GINEBRA 286","VENTUARI 188","GERMAN 275","OMEGA 551",
+"TEO 125","MARFIL 147","DANIELA 282","DIAMANTE 287","JUAN BAUTISTA",
+"VENECIA 131","CHUAO 118","CIELO 289","PEDREGAL 419","ARCO 100",
+"CARIRUBANA 681","MONICA 181","BAMBU 209","ROMANA 120","NUEVA CARACAS 109",
+"CARLOTA","ALUMINIO 699","MARINERA 204","CAFETAL 273","INDIO MARA 665",
+"ALBITA 157","LA ASUNCION 484","MÚCURA 154","KAVAC 420","PUNCERES 110",
+"OFELIA 210","ESMERALDA 211","SERVANDO","ZONA INDUSTRIAL 413","CUARZO",
+"OPALO 189","MANGLAR 682","DELTA 296","ORINOCO 428","GABRIEL",
+"ISABELLA 278","ALPES 281","CHAPARRAL 422","AMATISTA 272","AUTANA 124",
+"ELIZABETH 704","NELLYS 187","NATALIA 194","DANILA","EL AVILA",
+"NERIDA 605","JUNIN 500","LA ISABELICA 283","YADIRA 298","SALAS",
+"MONJES 117","ARABELLA 412","HERNAN DE JESUS","ESTRELLA MARINA 297",
+"ELEANOR","SIETE COLINAS 601","CEDRO 270","CARICUAO 104",
+"BOULEVART DE CATIA 105","ALTOZANO 170","MATERNIDAD 158","TOPACIO 143",
+"LA VELA 482","TOBOGAN 113","SORAYA","SAN PASTOR 192","OCUMITO 196",
+"MONTANAL 150","UMBRAL 271","CRISTAL 269","MARIA ANTONIETA 205",
+"TEPUY 146","ORO NEGRO 670","ZAFIRO 144","MAIQUETIA 208","GREGORIO 277",
+"ROBLE 137","GUATAPARO 288","LA JOYA 152","PERLA 279","ESCALANTE 606",
+"REGULO 206","ZONA FRANCA 133","MALVINA 506","PALMA REAL 424","IRENE 107",
+"JOSE MIGUEL","RIOFARO 135","PAMPATAR 483","LA CASTELLANA 126",
+"BARROCA 130","JADE 703","LA VEREDA 667","MELANIE 119","LAS SALINAS",
+"SAMBIL LA CANDELARIA 2","ARAURE 690","PLAZA CARICUAO","ARELIS",
+"OFICINA PRINCIPAL","SCARLET 171","TEREPAIMA 112","RAFAEL TEODORO",
+"ACONCAGUA 128","MEYBY 521","ROXANA 330","LOS ARBOLITOS","LUIS","MARTA",
+"PEDRO LUIS 182","LAS DELICIAS 668","CUARTEL BARALT 134","ADELMIRA 505",
+"AMBAR 140","DAYSI 320","PASEO CARONI 701","GISELA 510","MIGUEL 504",
+"VALLE DE LA PASCUA 507","JENNIFER","FUERZAS ARMADAS 661","EXPRESO 160",
+"ARAGUANEY 276","ACERO 698","PLAYA GRANDE 207","ZULY","MARYCARMEN",
+"ACERINA 311","FLORESTA 303","CIENCIA 302","ELSIS 322","JIRAHARA",
+"BOSQUE 308","ONIX 309","AV MORAN 310","ENSO 321","EL PARQUE",
+"OBELISCO 307","ZUBILLAGA HERMANOS 304"
+];
+
+// ── AUTOCOMPLETE ──────────────────────────────────────────────────────────────
+const tiendaInput = document.getElementById('tiendaInput');
+const dropdown    = document.getElementById('tiendaDropdown');
+const badge       = document.getElementById('selectedBadge');
+const badgeText   = document.getElementById('selectedText');
+let selectedTienda = '';
+let activeIdx = -1;
+
+function norm(s) {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+}
+
+function buildItem(tienda, rawQuery) {
+  // Resalta la coincidencia sin truncar el nombre
+  const nT = norm(tienda), nQ = norm(rawQuery);
+  const i = nT.indexOf(nQ);
+  let html = tienda;
+  if (i !== -1) {
+    html = tienda.slice(0,i)
+      + '<span class="match">' + tienda.slice(i, i+rawQuery.length) + '</span>'
+      + tienda.slice(i+rawQuery.length);
+  }
+  const div = document.createElement('div');
+  div.className = 'd-item';
+  div.innerHTML = `
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0">
+      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    <span class="name">${html}</span>`;
+  div.addEventListener('mousedown', e => { e.preventDefault(); pick(tienda); });
+  return div;
+}
+
+function renderDropdown(items, query) {
+  dropdown.innerHTML = '';
+  activeIdx = -1;
+  if (!items.length) {
+    dropdown.innerHTML = '<div class="no-results">No se encontró esa tienda</div>';
+  } else {
+    items.forEach(t => dropdown.appendChild(buildItem(t, query)));
+  }
+  dropdown.classList.add('open');
+}
+
+function pick(t) {
+  selectedTienda = t;
+  tiendaInput.value = t;
+  badgeText.textContent = t;
+  badge.classList.add('visible');
+  dropdown.classList.remove('open');
+  document.getElementById('field-tienda').classList.remove('has-error');
+}
+
+tiendaInput.addEventListener('input', () => {
+  const q = tiendaInput.value.trim();
+  selectedTienda = '';
+  badge.classList.remove('visible');
+  if (!q) { dropdown.classList.remove('open'); return; }
+  renderDropdown(TIENDAS.filter(t => norm(t).includes(norm(q))), q);
+});
+
+tiendaInput.addEventListener('keydown', e => {
+  const items = [...dropdown.querySelectorAll('.d-item')];
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    activeIdx = Math.min(activeIdx+1, items.length-1);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    activeIdx = Math.max(activeIdx-1, 0);
+  } else if (e.key === 'Enter' && activeIdx >= 0) {
+    e.preventDefault(); items[activeIdx].dispatchEvent(new MouseEvent('mousedown')); return;
+  } else if (e.key === 'Escape') {
+    dropdown.classList.remove('open'); return;
+  }
+  items.forEach((el,i) => el.classList.toggle('active', i===activeIdx));
+  items[activeIdx]?.scrollIntoView({block:'nearest'});
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.ac-wrap')) dropdown.classList.remove('open');
+});
+
+// ── FECHA DEFAULT ─────────────────────────────────────────────────────────────
+const hoy = new Date();
+const fStr = `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}`;
+document.getElementById('fechaInput').value = fStr;
+
+// ── VALIDACIÓN ────────────────────────────────────────────────────────────────
+const setErr = id => document.getElementById(id).classList.add('has-error');
+const clrErr = id => document.getElementById(id).classList.remove('has-error');
+
+function validate() {
+  let ok = true;
+  if (!selectedTienda)                                         { setErr('field-tienda'); ok=false; }       else clrErr('field-tienda');
+  if (!document.getElementById('colabInput').value.trim())    { setErr('field-colaboradores'); ok=false; } else clrErr('field-colaboradores');
+  if (!document.getElementById('fechaInput').value)           { setErr('field-fecha'); ok=false; }         else clrErr('field-fecha');
+  return ok;
+}
+
+// ── SUBMIT ────────────────────────────────────────────────────────────────────
+// 👉 Reemplaza con la URL de tu Web App de Apps Script tras desplegarla
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwL2V1ybJaO4FIAx9-lJGFJjSlSylYhhnQi_MS1F1vSSoyMQsFoDp9j0VFKK1cYQpb3bQ/exec';
+
+document.getElementById('regForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!validate()) return;
+
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  document.getElementById('btnText').textContent    = 'Guardando…';
+  document.getElementById('btnSpinner').style.display = 'block';
+  document.getElementById('btnIcon').style.display    = 'none';
+
+  const payload = {
+    tienda:        selectedTienda,
+    colaboradores: document.getElementById('colabInput').value.trim(),
+    fecha:         document.getElementById('fechaInput').value,
+    comentarios:   document.getElementById('comentInput').value.trim(),
+    timestamp:     new Date().toISOString()
+  };
+
+  try {
+    if (SCRIPT_URL !== 'REEMPLAZA_CON_TU_URL_DE_APPS_SCRIPT') {
+      await fetch(SCRIPT_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } else {
+      await new Promise(r => setTimeout(r, 900));
+      document.getElementById('noticeDemo').style.display = 'block';
+      console.log('📋 Registro demo:', payload);
+    }
+    document.getElementById('regForm').style.display    = 'none';
+    document.getElementById('successCard').style.display = 'block';
+  } catch {
+    btn.disabled = false;
+    document.getElementById('btnText').textContent    = 'Registrar participación';
+    document.getElementById('btnSpinner').style.display = 'none';
+    document.getElementById('btnIcon').style.display    = 'block';
+    alert('Error al enviar. Por favor intenta de nuevo.');
+  }
+});
+
+// ── RESET ─────────────────────────────────────────────────────────────────────
+function resetForm() {
+  document.getElementById('regForm').reset();
+  document.getElementById('regForm').style.display    = 'block';
+  document.getElementById('successCard').style.display = 'none';
+  document.getElementById('noticeDemo').style.display  = 'none';
+  selectedTienda = ''; badge.classList.remove('visible');
+  document.getElementById('fechaInput').value = fStr;
+  ['field-tienda','field-colaboradores','field-fecha'].forEach(clrErr);
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = false;
+  document.getElementById('btnText').textContent    = 'Registrar participación';
+  document.getElementById('btnSpinner').style.display = 'none';
+  document.getElementById('btnIcon').style.display    = 'block';
+}
+</script>
+</body>
+</html>
